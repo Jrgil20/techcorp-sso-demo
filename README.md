@@ -24,11 +24,11 @@ proyecto-keycloak/
 ```bash
 # App 1 (Portal RRHH)
 cd app1
-npm install
+pnpm install
 
 # App 2 (Portal Soporte)
 cd ../app2
-npm install
+pnpm install
 ```
 
 ### 2️⃣ **Levantar Keycloak en Docker**
@@ -53,13 +53,13 @@ En **dos terminales diferentes**:
 **Terminal 1 - App 1 (RRHH):**
 ```bash
 cd app1
-npm start
+pnpm start
 ```
 
 **Terminal 2 - App 2 (Soporte):**
 ```bash
 cd app2
-npm start
+pnpm start
 ```
 
 Deberías ver:
@@ -170,7 +170,7 @@ docker-compose down -v
 
 ```bash
 # Ejecutar con nodemon (si está instalado)
-npm install -g nodemon
+pnpm add -g nodemon
 nodemon app1/server.js &
 nodemon app2/server.js
 
