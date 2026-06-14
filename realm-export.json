@@ -1,0 +1,68 @@
+{
+  "realm": "TechCorp",
+  "enabled": true,
+  "accessTokenLifespan": 300,
+  "accessTokenLifespanForImplicitFlow": 900,
+  "accountThrottling": {
+    "maxLoginFailures": 30,
+    "minQuickLoginWaitSeconds": 60,
+    "maxDeltaTimeSeconds": 43200,
+    "quickLoginCheckMilliSeconds": 1000
+  },
+  "ssoSessionIdleTimeout": 1800,
+  "ssoSessionMaxLifespan": 36000,
+  "clients": [
+    {
+      "clientId": "app-rrhh",
+      "name": "Portal RRHH",
+      "enabled": true,
+      "publicClient": false,
+      "secret": "app-rrhh-secret",
+      "redirectUris": [
+        "http://localhost:3000/*"
+      ],
+      "webOrigins": [
+        "http://localhost:3000"
+      ],
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": true,
+      "serviceAccountsEnabled": false,
+      "protocol": "openid-connect"
+    },
+    {
+      "clientId": "app-soporte",
+      "name": "Portal de Soporte IT",
+      "enabled": true,
+      "publicClient": false,
+      "secret": "app-soporte-secret",
+      "redirectUris": [
+        "http://localhost:4000/*"
+      ],
+      "webOrigins": [
+        "http://localhost:4000"
+      ],
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": true,
+      "serviceAccountsEnabled": false,
+      "protocol": "openid-connect"
+    }
+  ],
+  "users": [
+    {
+      "username": "empleado1",
+      "firstName": "Juan",
+      "lastName": "Pérez",
+      "email": "juan.perez@techcorp.com",
+      "enabled": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "1234",
+          "temporary": false
+        }
+      ]
+    }
+  ]
+}

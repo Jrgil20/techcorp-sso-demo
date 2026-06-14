@@ -1,0 +1,15 @@
+{
+  "name": "app-rrhh",
+  "version": "1.0.0",
+  "description": "Portal de RRHH con SSO via Keycloak",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "express-session": "^1.17.3",
+    "keycloak-connect": "^21.0.0"
+  }
+}

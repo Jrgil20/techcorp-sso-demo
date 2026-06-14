@@ -1,0 +1,22 @@
+version: '3.8'
+
+services:
+  keycloak:
+    image: keycloak/keycloak:latest
+    container_name: keycloak-sso
+    environment:
+      KEYCLOAK_ADMIN: admin
+      KEYCLOAK_ADMIN_PASSWORD: admin123
+    ports:
+      - "8080:8080"
+    command:
+      - "start-dev"
+      - "--import-realm"
+    volumes:
+      - ./realm-export.json:/opt/keycloak/data/import/realm-export.json
+    networks:
+      - sso-network
+
+networks:
+  sso-network:
+    driver: bridge
