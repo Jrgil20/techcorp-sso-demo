@@ -1,0 +1,23 @@
+{
+  "name": "techcorp-sso-demo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "PoC Keycloak SSO con dos apps Express (RRHH y Soporte IT)",
+  "scripts": {
+    "install:all": "pnpm --filter ./app1 install && pnpm --filter ./app2 install",
+    "kc:up": "docker-compose up -d",
+    "kc:down": "docker-compose down",
+    "kc:logs": "docker-compose logs -f keycloak",
+    "kc:reset": "docker-compose down -v && docker-compose up -d",
+    "app1": "pnpm --filter ./app1 start",
+    "app2": "pnpm --filter ./app2 start",
+    "dev": "concurrently -n RRHH,SOPORTE -c blue,yellow \"pnpm app1\" \"pnpm app2\"",
+    "demo": "pnpm kc:up && timeout /t 40 && pnpm dev"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": []
+  }
+}
