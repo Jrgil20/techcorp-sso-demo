@@ -3,12 +3,11 @@
   "enabled": true,
   "accessTokenLifespan": 300,
   "accessTokenLifespanForImplicitFlow": 900,
-  "accountThrottling": {
-    "maxLoginFailures": 30,
-    "minQuickLoginWaitSeconds": 60,
-    "maxDeltaTimeSeconds": 43200,
-    "quickLoginCheckMilliSeconds": 1000
-  },
+  "bruteForceProtected": true,
+  "failureFactor": 30,
+  "minimumQuickLoginWaitSeconds": 60,
+  "maxDeltaTimeSeconds": 43200,
+  "quickLoginCheckMilliSeconds": 1000,
   "ssoSessionIdleTimeout": 1800,
   "ssoSessionMaxLifespan": 36000,
   "clients": [
