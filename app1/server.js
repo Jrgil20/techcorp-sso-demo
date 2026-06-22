@@ -425,7 +425,15 @@ app.get('/dashboard', keycloak.protect(), (req, res) => {
   `);
 });
 
-app.get('/logout', keycloak.logout({ redirectUri: 'http://localhost:3000' }));
+app.get('/logout', (req, res) => {
+  const redirectUri = 'http://localhost:3000';
+  const logoutUrl =
+    `${keycloakConfig.serverUrl}/realms/${keycloakConfig.realm}` +
+    `/protocol/openid-connect/logout` +
+    `?client_id=${keycloakConfig.clientId}` +
+    `&post_logout_redirect_uri=${encodeURIComponent(redirectUri)}`;
+  req.session.destroy(() => res.redirect(logoutUrl));
+});
 
 app.listen(port, () => {
   console.log('\n  ╔══════════════════════════════════════════╗');
