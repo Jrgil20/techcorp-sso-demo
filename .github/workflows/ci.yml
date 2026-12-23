@@ -1,0 +1,105 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  static:
+    name: Validación estática, unit tests e integración sin IdP
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Configurar pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          version: 11.8.0
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Instalar dependencias
+        run: pnpm install --frozen-lockfile
+
+      - name: Validación estática (sintaxis JS, JSON, LICENSE, realm, compose)
+        run: pnpm check
+
+      - name: Unit tests
+        run: pnpm test:unit
+
+      - name: Integración de resiliencia con IdP caído
+        run: pnpm test:integration
+
+  e2e:
+    name: E2E SSO, single logout, resiliencia y capturas
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Configurar pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          version: 11.8.0
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Instalar dependencias
+        run: pnpm install --frozen-lockfile
+
+      - name: Instalar Chromium de Playwright
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Levantar Keycloak y esperar readiness
+        run: |
+          docker compose up -d keycloak
+          pnpm kc:wait
+
+      - name: Ejecutar suite E2E (genera capturas)
+        run: pnpm test:e2e
+        env:
+          CI: true
+          E2E_SCREENSHOT_DIR: artifacts/screenshots
+
+      - name: Guardar logs y reportes
+        if: always()
+        run: |
+          mkdir -p artifacts
+          docker compose logs keycloak > artifacts/keycloak.log 2>&1 || true
+
+      - name: Publicar artifacts (capturas, reporte, logs)
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: e2e-artifacts
+          path: |
+            artifacts/
+            playwright-report/
+            test-results/
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Detener Keycloak
+        if: always()
+        run: docker compose down -v

@@ -68,7 +68,12 @@ Implementar un endpoint en una de las apps que llame al `introspection_endpoint`
 
 ## Logout por canal trasero (back-channel logout)
 
-Configurar `Backchannel Logout URL` en cada cliente del realm. Keycloak notificará a las apps cuando se invalide una sesión, incluso si el usuario cerró el navegador sin hacer logout explícito.
+La PoC ya incluye una implementación mínima: cada cliente registra `backchannel.logout.url = http://host.docker.internal:<puerto>/backchannel-logout` y las apps validan el logout token contra el JWKS del realm (`app1/backchannel.js` y `app2/backchannel.js`). Para producción conviene reforzarlo con:
+
+- Almacén distribuido de `sid` revocados (Redis) o destrucción directa de sesiones en el store distribuido.
+- Rotación de claves JWKS y tolerancia de reloj explícita.
+- URLs de back-channel por entorno (no `host.docker.internal`).
+- Logs de auditoría de tokens de logout aceptados/rechazados.
 
 ## Personalización del tema de Keycloak
 

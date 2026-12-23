@@ -1,19 +1,19 @@
-version: '3.8'
-
 services:
   keycloak:
-    image: keycloak/keycloak:latest
+    image: keycloak/keycloak:26.8.4
     container_name: keycloak-sso
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     environment:
-      KEYCLOAK_ADMIN: admin
-      KEYCLOAK_ADMIN_PASSWORD: admin123
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin123
     ports:
       - "8080:8080"
     command:
-      - "start-dev"
-      - "--import-realm"
+      - start-dev
+      - --import-realm
     volumes:
-      - ./realm-export.json:/opt/keycloak/data/import/realm-export.json
+      - ./realm-export.json:/opt/keycloak/data/import/realm-export.json:ro
     networks:
       - sso-network
 

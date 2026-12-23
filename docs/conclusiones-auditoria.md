@@ -303,3 +303,33 @@ El equipo reconoce sin reservas las limitaciones técnicas documentadas en esta 
 ---
 
 > *Este reporte fue generado tomando como base el código fuente del repositorio `techcorp-sso-demo` en su estado actual (julio 2026). Todas las referencias a código incluyen líneas verificables en los archivos originales.*
+
+---
+
+## Addendum · Estado posterior a la actualización (diciembre 2026)
+
+Este addendum documenta cambios aplicados después de la auditoría original; el informe anterior se conserva como fotografía histórica del estado auditado.
+
+### Resuelto o mitigado en la PoC
+
+| Punto de la auditoría | Estado actual |
+|---|---|
+| §3.5 `keycloak:latest` sin versión fijada | **Resuelto**: `docker-compose.yml` fija `keycloak/keycloak:26.8.4` y `keycloak-connect` se actualizó a `26.1.1`. |
+| §3.8 HTML sin sanitizar (XSS) | **Resuelto**: todos los claims dinámicos pasan por `escapeHtml()` en `views.js` y hay tests unitarios con payloads maliciosos. |
+| §3.1 Secrets hardcodeados | **Mitigado parcialmente**: las apps leen `KEYCLOAK_CLIENT_SECRET` y `SESSION_SECRET` desde variables de entorno (`.env.example`); los valores de desarrollo siguen siendo el default para reproducibilidad local. |
+| §3.3 `cookie.secure: false` | **Mitigado parcialmente**: `COOKIE_SECURE=true` activa cookies seguras; el default local sigue siendo `false` por HTTP en localhost. |
+| Cookies de sesión entre apps | **Mejorado**: cookies con nombre distinto por app (`techcorp.rrhh.sid` / `techcorp.soporte.sid`), `SameSite=Lax`, `HttpOnly`. |
+| Single Logout incompleto entre sesiones locales | **Resuelto en la PoC**: OIDC Back-Channel Logout con verificación de firma JWKS y revocación por `sid`. |
+| Sin tolerancia a caídas del IdP | **Resuelto**: `/healthz`, `/readyz`, página 503 con `Retry-After`, reintento automático y logout diferido. |
+| Sin validación automatizada | **Resuelto**: CI en GitHub Actions con `pnpm check`, unit tests `node:test`, integración con IdP caído, E2E Playwright (SSO, aislamiento, single logout, caídas) y capturas como artifact. |
+| UI plana / poco interactiva | **Mejorado**: rediseño visual y micro-interacciones manteniendo HTML server-side, sin build step y con la misma narrativa pedagógica; se añadieron capturas reales en `docs/screenshots/`. |
+| Sin licencia | **Resuelto**: `LICENSE` MIT. |
+
+### Pendiente (fuera del alcance de una PoC)
+
+- `MemoryStore` de sesiones y revocaciones (requiere Redis/almacén distribuido para escalar).
+- Migración de `keycloak-connect` deprecated a `openid-client`.
+- RBAC con roles, TLS/HTTPS, almacenamiento externo de Keycloak, modo `start` sin `start-dev`.
+- Secretos reales en gestor dedicado y `BACKCHANNEL` URLs por entorno.
+
+Las referencias de línea del informe original corresponden al commit auditado en julio de 2026; los archivos `server.js` y `views.js` fueron reorganizados y ampliados posteriormente.
